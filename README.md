@@ -32,7 +32,7 @@ That's it — no install, no config. The report appears on the PR and updates in
 
 | Input | Default | Description |
 |---|---|---|
-| `tools` | `miraat,kashida,lahja,daleel,mizan` | Which tools to run |
+| `tools` | `miraat,kashida,lahja,daleel` | Which tools to run |
 | `paths` | `.` | Path(s) to scan (space-separated) |
 | `fail-on` | `error` | `error`/`any` fail the check on issues; `off` reports only |
 | `comment` | `true` | Post/update a PR comment with the report |
@@ -57,7 +57,8 @@ Add your key as a repo secret and pass `license-key: ${{ secrets.MIRAAT_LICENSE 
 - **kashida** — font-shaping via HarfBuzz (tofu, broken joins, tashkeel collisions)
 - **lahja** — i18n / localization smells (hardcoded strings, missing keys)
 - **daleel** — design-system & compliance proofing (incl. DGA rules)
-- **mizan** — RTL benchmark
+
+> `mizan` (an RTL benchmark for AI tools) isn't a repo linter, so it's excluded from the CI default. Run it separately if you need it.
 
 ---
 

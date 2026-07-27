@@ -23,6 +23,21 @@ const licenseKey = inp("license-key", "");
 const MARK = "<!-- miraat-action -->";
 const MAX = 2500; // per-tool output shown in the collapsible
 
+function clean(s) {
+  return s
+    .replace(/\x1b\[[0-9;]*m/g, "")                                  // strip ANSI colour
+    .split("\n").filter(l => !/^\s*npm (notice|warn)/i.test(l)).join("\n")
+    .trim();
+}
+// The Miraat tools exit 0 even when they find issues — so read the count from
+// their summary line (e.g. "5 to review", "2 untranslated", "3 DGA gaps", "0 type").
+function countIssues(out) {
+  const re = /(\d+)\s+(?:to review|auto-fixable|untranslated|un-localized|DGA gaps?|issues?|errors?|problems?|warnings?|violations?|flags?|\btype\b)/gi;
+  let total = 0, found = false, m;
+  while ((m = re.exec(out))) { total += parseInt(m[1], 10); found = true; }
+  if (!found && /\bclean\b|nothing that would break|no issues|^\s*✓/im.test(out)) return 0;
+  return found ? total : null;
+}
 function runTool(tool) {
   const spec = `github:Otto-OttoSpace/${tool}`;
   const args = ["-y", spec, ...paths.split(/\s+/).filter(Boolean)];
@@ -32,14 +47,14 @@ function runTool(tool) {
     maxBuffer: 1024 * 1024 * 20,
     env: Object.assign({}, process.env, licenseKey ? { MIRAAT_LICENSE: licenseKey } : {}),
   });
-  const out = ((r.stdout || "") + (r.stderr || "")).trim();
-  if (r.error) return { tool, state: "error", code: 1, out: String(r.error.message || r.error) };
-  const code = r.status == null ? 1 : r.status;
-  // best-effort issue count
-  let count = null;
-  const m = out.match(/(\d+)\s+(?:issues?|errors?|problems?|warnings?|violations?)/i);
-  if (m) count = parseInt(m[1], 10);
-  return { tool, state: code === 0 ? "clean" : "issues", code, out, count };
+  if (r.error) return { tool, state: "error", code: 1, out: clean(String(r.error.message || r.error)), count: null };
+  const out = clean((r.stdout || "") + "\n" + (r.stderr || ""));
+  const code = r.status == null ? 0 : r.status;
+  const count = countIssues(out);
+  let state;
+  if (count === null) state = code === 0 ? "clean" : "issues";
+  else state = count > 0 ? "issues" : "clean";
+  return { tool, state, code, out, count };
 }
 
 function icon(s) { return s === "clean" ? "✅" : s === "issues" ? "⚠️" : "🚫"; }
