@@ -6,9 +6,9 @@ branding:
   color: "purple"
 inputs:
   tools:
-    description: "Comma-separated tools to run."
+    description: "Comma-separated tools to run (mizan is a benchmark, not a repo linter — excluded by default)."
     required: false
-    default: "miraat,kashida,lahja,daleel,mizan"
+    default: "miraat,kashida,lahja,daleel"
   paths:
     description: "Path(s) to scan, space-separated."
     required: false
