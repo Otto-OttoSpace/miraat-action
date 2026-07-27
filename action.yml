@@ -1,0 +1,48 @@
+name: "Miraat — Arabic & RTL Audit"
+description: "Lint your pull requests for Arabic / right-to-left (RTL) correctness with the Miraat suite (Miraat, Kashida, Lahja, Daleel, Mizan)."
+author: "Othmane Morad — OttoSpace"
+branding:
+  icon: "check-circle"
+  color: "purple"
+inputs:
+  tools:
+    description: "Comma-separated tools to run."
+    required: false
+    default: "miraat,kashida,lahja,daleel,mizan"
+  paths:
+    description: "Path(s) to scan, space-separated."
+    required: false
+    default: "."
+  fail-on:
+    description: "error | any | off — fail the check when issues are found (off = report only)."
+    required: false
+    default: "error"
+  comment:
+    description: "Post/update a PR comment with the report (true|false)."
+    required: false
+    default: "true"
+  token:
+    description: "GitHub token used to post the PR comment."
+    required: false
+    default: ${{ github.token }}
+  license-key:
+    description: "Miraat Pro license key — unlocks private rule packs (incl. the Saudi DGA compliance pack) + priority support. Get one at https://ottospace.co."
+    required: false
+    default: ""
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+    - name: Run Miraat suite
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/run.js"
+      env:
+        INPUT_TOOLS: ${{ inputs.tools }}
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_COMMENT: ${{ inputs.comment }}
+        INPUT_TOKEN: ${{ inputs.token }}
+        INPUT_LICENSE_KEY: ${{ inputs.license-key }}
