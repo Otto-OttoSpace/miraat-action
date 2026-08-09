@@ -1,0 +1,17 @@
+{
+  "name": "miraat-action",
+  "version": "0.1.2",
+  "private": true,
+  "description": "GitHub Action: audit pull requests for Arabic / right-to-left (RTL) correctness with the Miraat suite.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Otto-OttoSpace/miraat-action"
+  }
+}
