@@ -38,14 +38,36 @@ function countIssues(out) {
   if (!found && /\bclean\b|nothing that would break|no issues|^\s*✓/im.test(out)) return 0;
   return found ? total : null;
 }
+// Pin each tool to a released tag so a compromised default-branch tip can never
+// be pulled into CI. Bumping a tool = update this map. A single INPUT_REF can
+// override for testing; unknown tools stay unpinned but are warned about.
+const PINS = { miraat: "v0.8.0", kashida: "v0.6.1", lahja: "v0.5.1", daleel: "v0.7.0", mizan: "v0.3.1" };
+function toolSpec(tool) {
+  const ref = process.env.INPUT_REF || PINS[tool];
+  return ref ? `github:Otto-OttoSpace/${tool}#${ref}` : `github:Otto-OttoSpace/${tool}`;
+}
+// The third-party tool is fetched and executed by npx, so it must NOT inherit
+// the workflow's secrets (GITHUB_TOKEN, INPUT_TOKEN, …). Forward only the
+// minimal environment npx/node/git need to resolve and run a public package.
+const SAFE_ENV = [
+  "PATH", "Path", "HOME", "NODE_PATH", "LANG", "LC_ALL", "TMPDIR", "TEMP", "TMP",
+  "SystemRoot", "windir", "APPDATA", "LOCALAPPDATA", "ComSpec", "PATHEXT", "RUNNER_TEMP",
+  "npm_config_cache", "npm_config_registry", "npm_config_prefix", "npm_config_userconfig", "npm_config_globalconfig",
+];
+function childEnv(license) {
+  const e = {};
+  for (const k of SAFE_ENV) if (process.env[k] != null) e[k] = process.env[k];
+  if (license) e.MIRAAT_LICENSE = license;
+  return e;
+}
 function runTool(tool) {
-  const spec = `github:Otto-OttoSpace/${tool}`;
-  const args = ["-y", spec, ...paths.split(/\s+/).filter(Boolean)];
+  if (!PINS[tool] && !process.env.INPUT_REF) console.log(`::warning::miraat-action: tool "${tool}" is not pinned to a released version.`);
+  const args = ["-y", toolSpec(tool), ...paths.split(/\s+/).filter(Boolean)];
   const r = spawnSync("npx", args, {
     encoding: "utf8",
     timeout: 1000 * 60 * 5,
     maxBuffer: 1024 * 1024 * 20,
-    env: Object.assign({}, process.env, licenseKey ? { MIRAAT_LICENSE: licenseKey } : {}),
+    env: childEnv(licenseKey),
   });
   if (r.error) return { tool, state: "error", code: 1, out: clean(String(r.error.message || r.error)), count: null };
   const out = clean((r.stdout || "") + "\n" + (r.stderr || ""));
@@ -109,7 +131,7 @@ async function upsertComment(body) {
   } catch (e) { console.log("miraat-action: could not post PR comment:", e.message); }
 }
 
-(async () => {
+async function main() {
   console.log(`Miraat — auditing "${paths}" with: ${tools.join(", ")}`);
   const results = tools.map(runTool);
   const { md, anyIssues, anyError } = buildReport(results);
@@ -125,4 +147,8 @@ async function upsertComment(body) {
     process.exit(1);
   }
   process.exit(0);
-})();
+}
+
+// Only auto-run inside the Action; exported helpers stay importable for tests.
+if (require.main === module) main();
+module.exports = { countIssues, toolSpec, childEnv, PINS };
