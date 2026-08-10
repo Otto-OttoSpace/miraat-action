@@ -86,6 +86,16 @@ function label(r) {
   return r.count != null ? `${r.count} issue${r.count === 1 ? "" : "s"}` : "issues found";
 }
 
+// Fence a (possibly attacker-influenced) tool-output block so it can't break out
+// of the code fence into the bot-posted PR comment. Use a run of backticks
+// longer than any run inside the body (GitHub-flavored Markdown rule).
+function fence(body) {
+  let max = 0;
+  for (const m of String(body).matchAll(/`+/g)) max = Math.max(max, m[0].length);
+  const f = "`".repeat(Math.max(3, max + 1));
+  return `${f}\n${body}\n${f}`;
+}
+
 function buildReport(results) {
   const anyIssues = results.some(r => r.state === "issues");
   const anyError = results.some(r => r.state === "error");
@@ -98,7 +108,7 @@ function buildReport(results) {
   for (const r of results) {
     if (r.state === "clean") continue;
     const body = (r.out || "(no output)").slice(0, MAX) + (r.out && r.out.length > MAX ? "\n… (truncated)" : "");
-    md += `<details><summary>${icon(r.state)} <code>${r.tool}</code> — ${label(r)}</summary>\n\n\`\`\`\n${body}\n\`\`\`\n</details>\n\n`;
+    md += `<details><summary>${icon(r.state)} <code>${r.tool}</code> — ${label(r)}</summary>\n\n${fence(body)}\n</details>\n\n`;
   }
   md += "---\n";
   md += licenseKey
@@ -151,4 +161,4 @@ async function main() {
 
 // Only auto-run inside the Action; exported helpers stay importable for tests.
 if (require.main === module) main();
-module.exports = { countIssues, toolSpec, childEnv, PINS };
+module.exports = { countIssues, toolSpec, childEnv, PINS, fence };

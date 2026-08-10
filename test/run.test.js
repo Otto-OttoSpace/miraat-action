@@ -43,3 +43,14 @@ test('countIssues sums tool summary counts and detects clean', () => {
   assert.strictEqual(countIssues('all clean'), 0);
   assert.strictEqual(countIssues('no issues'), 0);
 });
+
+test('fence() prevents code-fence breakout from tool output', () => {
+  const { fence } = require('../run.js');
+  // body containing a ``` run must be wrapped in a LONGER fence
+  const out = fence('line1\n```\nrm -rf /\n```\ninjected');
+  const open = out.split('\n')[0];
+  assert.ok(open.length >= 4, 'fence longer than the inner ``` run');
+  assert.ok(out.startsWith(open) && out.endsWith(open), 'balanced longer fence');
+  // a benign body still uses a normal triple fence
+  assert.ok(fence('hello').startsWith('```'));
+});
