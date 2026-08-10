@@ -19,7 +19,6 @@ const paths = inp("paths", ".").trim();
 const failOn = inp("fail-on", "error").toLowerCase();   // error | any | off
 const doComment = String(inp("comment", "true")) === "true";
 const token = inp("token", process.env.GITHUB_TOKEN || "");
-const licenseKey = inp("license-key", "");
 const MARK = "<!-- miraat-action -->";
 const MAX = 2500; // per-tool output shown in the collapsible
 
@@ -54,10 +53,9 @@ const SAFE_ENV = [
   "SystemRoot", "windir", "APPDATA", "LOCALAPPDATA", "ComSpec", "PATHEXT", "RUNNER_TEMP",
   "npm_config_cache", "npm_config_registry", "npm_config_prefix", "npm_config_userconfig", "npm_config_globalconfig",
 ];
-function childEnv(license) {
+function childEnv() {
   const e = {};
   for (const k of SAFE_ENV) if (process.env[k] != null) e[k] = process.env[k];
-  if (license) e.MIRAAT_LICENSE = license;
   return e;
 }
 function runTool(tool) {
@@ -67,7 +65,7 @@ function runTool(tool) {
     encoding: "utf8",
     timeout: 1000 * 60 * 5,
     maxBuffer: 1024 * 1024 * 20,
-    env: childEnv(licenseKey),
+    env: childEnv(),
   });
   if (r.error) return { tool, state: "error", code: 1, out: clean(String(r.error.message || r.error)), count: null };
   const out = clean((r.stdout || "") + "\n" + (r.stderr || ""));
@@ -111,9 +109,6 @@ function buildReport(results) {
     md += `<details><summary>${icon(r.state)} <code>${r.tool}</code> — ${label(r)}</summary>\n\n${fence(body)}\n</details>\n\n`;
   }
   md += "---\n";
-  md += licenseKey
-    ? "_Miraat Pro · DGA rule pack active._ "
-    : "_🔒 Miraat Pro adds the private **DGA compliance** rule pack + priority support — [ottospace.co](https://ottospace.co)._ ";
   md += "Powered by the [Miraat suite](https://github.com/Otto-OttoSpace) — Arabic/RTL correctness for developers.";
   return { md, anyIssues, anyError };
 }
