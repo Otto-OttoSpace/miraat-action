@@ -37,19 +37,9 @@ That's it — no install, no config. The report appears on the PR and updates in
 | `fail-on` | `error` | `error`/`any` fail the check on issues; `off` reports only |
 | `comment` | `true` | Post/update a PR comment with the report |
 | `token` | `${{ github.token }}` | Token used to post the comment |
-| `license-key` | — | **Miraat Pro** key — unlocks private rule packs |
 
-## Free vs. Miraat Pro
-
-The action and all five CLIs are **free and open-source (MIT)** — run them forever at no cost.
-
-**[Miraat Pro](https://ottospace.co)** adds what teams shipping Arabic at scale need:
-- 🏛️ the private **Saudi DGA** compliance rule pack (+ extra framework rules)
-- a hosted dashboard + trend history
-- priority fixes & support
-- a commercial license
-
-Add your key as a repo secret and pass `license-key: ${{ secrets.MIRAAT_LICENSE }}`.
+The action and all five CLIs are **free and open-source (MIT)** — including the
+Saudi DGA compliance checks (in `daleel`). Run them forever at no cost.
 
 ## What each tool checks
 

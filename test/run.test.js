@@ -33,9 +33,15 @@ test('childEnv strips secrets but keeps PATH', () => {
   }
 });
 
-test('childEnv forwards a license key when set', () => {
-  assert.strictEqual(childEnv('LICKEY').MIRAAT_LICENSE, 'LICKEY');
-  assert.strictEqual(childEnv('').MIRAAT_LICENSE, undefined);
+test('childEnv scrubs workflow secrets from the tool subprocess', () => {
+  process.env.GITHUB_TOKEN = 'gh_secret';
+  process.env.INPUT_TOKEN = 'in_secret';
+  process.env.PATH = process.env.PATH || '/usr/bin';
+  const e = childEnv();
+  assert.strictEqual(e.GITHUB_TOKEN, undefined, 'GITHUB_TOKEN must not reach the npx tool');
+  assert.strictEqual(e.INPUT_TOKEN, undefined, 'INPUT_TOKEN must not reach the npx tool');
+  assert.ok(e.PATH, 'PATH is still forwarded so npx/node resolve');
+  delete process.env.GITHUB_TOKEN; delete process.env.INPUT_TOKEN;
 });
 
 test('countIssues sums tool summary counts and detects clean', () => {

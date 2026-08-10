@@ -25,10 +25,6 @@ inputs:
     description: "GitHub token used to post the PR comment."
     required: false
     default: ${{ github.token }}
-  license-key:
-    description: "Miraat Pro license key — unlocks private rule packs (incl. the Saudi DGA compliance pack) + priority support. Get one at https://ottospace.co."
-    required: false
-    default: ""
   ref:
     description: "Override the git ref used for every Miraat tool (default: each tool is pinned to its released tag). Use a tag or commit SHA; leave empty to use the pinned releases."
     required: false
@@ -49,5 +45,4 @@ runs:
         INPUT_FAIL_ON: ${{ inputs.fail-on }}
         INPUT_COMMENT: ${{ inputs.comment }}
         INPUT_TOKEN: ${{ inputs.token }}
-        INPUT_LICENSE_KEY: ${{ inputs.license-key }}
         INPUT_REF: ${{ inputs.ref }}

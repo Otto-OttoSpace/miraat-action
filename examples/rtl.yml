@@ -15,4 +15,3 @@ jobs:
         with:
           paths: "src"
           fail-on: "error"
-          # license-key: ${{ secrets.MIRAAT_LICENSE }}   # Miraat Pro (DGA rules + support)
