@@ -40,7 +40,7 @@ function countIssues(out) {
 // Pin each tool to a released tag so a compromised default-branch tip can never
 // be pulled into CI. Bumping a tool = update this map. A single INPUT_REF can
 // override for testing; unknown tools stay unpinned but are warned about.
-const PINS = { miraat: "v0.8.0", kashida: "v0.6.1", lahja: "v0.5.1", daleel: "v0.7.0", mizan: "v0.3.1" };
+const PINS = { miraat: "v0.9.0", kashida: "v0.7.0", lahja: "v0.6.0", daleel: "v0.7.0", mizan: "v0.4.0" };
 function toolSpec(tool) {
   const ref = process.env.INPUT_REF || PINS[tool];
   return ref ? `github:Otto-OttoSpace/${tool}#${ref}` : `github:Otto-OttoSpace/${tool}`;
